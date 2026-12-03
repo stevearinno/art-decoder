@@ -19,10 +19,6 @@ func run(args []string) int {
 
 	fs.BoolVar(&useStdin, "stdin", false, "Read input from standard input")
 
-
-
-
-
 	fs.Usage = func() {
 		fmt.Fprintln(os.Stderr, `Usage:
 go run . [flags] "<encoded-string>"
@@ -76,6 +72,7 @@ Flags:
 		return 1
 	}
 
+	fmt.Print("\033[H\033[2J")
 	fmt.Println(output)
 
 	return 0
@@ -126,13 +123,16 @@ func parseGroup(raw string) (string, error) {
 
 	raw = raw[1 : len(raw)-1]
 	trimmedRaw := strings.TrimSpace(raw)
-	if trimmedRaw == "" {
+	if trimmedRaw == ""{
 		return raw, errors.New("empty group")
 	}
 	if strings.Contains(raw, "[") {
 		return raw, errors.New("illegal char inside bracket")
 	}
 	idxSpace := strings.Index(raw, " ")
+	if idxSpace <= 0 {
+		return raw, errors.New("missing space separator")
+	}
 
 	// if string(raw[idxSpace+1]) == " "&& len(raw) != idxSpace+2{
 	// 	fmt.Printf("\"%v\"",raw)
@@ -143,8 +143,8 @@ func parseGroup(raw string) (string, error) {
 	// }
 
 	count, err := strconv.Atoi(raw[:idxSpace])
-	if err != nil {
-		return raw, err
+	if err != nil || count <=0{
+		return raw, errors.New("invalid count")
 	}
 	str := raw[idxSpace+1:]
 
