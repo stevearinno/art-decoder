@@ -5,13 +5,23 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
+	"io"
 )
 
 func run(args []string) int {
+	input := ""
+	var useStdin bool
 
 	fs := flag.NewFlagSet("art-decoder", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
+
+	fs.BoolVar(&useStdin, "stdin", false, "Read input from standard input")
+
+
+
+
 
 	fs.Usage = func() {
 		fmt.Fprintln(os.Stderr, `Usage:
@@ -32,16 +42,41 @@ Flags:
 		return 1
 	}
 
-	if len(args) != 1 {
-		fs.Usage()
-		return 1
+	if useStdin {
+		if fs.NArg() != 0 {
+			fs.Usage()
+			return 1
+		} else {
+			data, err := io.ReadAll(os.Stdin)
+			if err != nil {
+				os.Stderr.WriteString("Error\n")
+				return 1
+			} else {
+				input = string(data)
+			}
+		}
+	} else {
+		if fs.NArg() != 1 {
+			fs.Usage()
+			return 1
+		} else {
+			input = fs.Arg(0)
+		}
 	}
 
-	output, err := Decode(args[0])
+
+
+
+
+
+
+	output, err := Decode(input)
 	if err != nil {
 		os.Stderr.WriteString("Error\n")
 		return 1
 	}
+
+	fmt.Println(output)
 
 	return 0
 
@@ -81,6 +116,8 @@ func Decode(input string) (string, error) {
 		}
 
 	}
+
+	result += input
 	return result, nil
 
 }
@@ -88,13 +125,22 @@ func Decode(input string) (string, error) {
 func parseGroup(raw string) (string, error) {
 
 	raw = raw[1 : len(raw)-1]
-	if strings.TrimSpace(raw) == "" {
+	trimmedRaw := strings.TrimSpace(raw)
+	if trimmedRaw == "" {
 		return raw, errors.New("empty group")
 	}
 	if strings.Contains(raw, "[") {
 		return raw, errors.New("illegal char inside bracket")
 	}
 	idxSpace := strings.Index(raw, " ")
+
+	// if string(raw[idxSpace+1]) == " "&& len(raw) != idxSpace+2{
+	// 	fmt.Printf("\"%v\"",raw)
+	// 	fmt.Println(len(raw))
+	// 	fmt.Println(idxSpace)
+	// 	fmt.Println("test")
+	// 	return raw, errors.New("more than one space as separator")
+	// }
 
 	count, err := strconv.Atoi(raw[:idxSpace])
 	if err != nil {
