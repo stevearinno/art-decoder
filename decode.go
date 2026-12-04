@@ -133,6 +133,9 @@ func parseGroup(raw string) (string, error) {
 	if strings.Contains(raw, "[") {
 		return raw, errors.New("illegal char inside bracket")
 	}
+	if !strings.Contains(trimmedRaw, " ") {
+		return raw, errors.New("no string")
+	}
 	idxSpace := strings.Index(raw, " ")
 	if idxSpace <= 0 {
 		return raw, errors.New("missing space separator")
