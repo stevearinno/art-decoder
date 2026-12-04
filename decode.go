@@ -13,11 +13,14 @@ import (
 func run(args []string) int {
 	input := ""
 	var useStdin bool
+	var encoded bool
 
 	fs := flag.NewFlagSet("art-decoder", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
 
 	fs.BoolVar(&useStdin, "stdin", false, "Read input from standard input")
+	fs.BoolVar(&encoded, "encoded", false, "Encode plain art")
+
 
 	fs.Usage = func() {
 		fmt.Fprintln(os.Stderr, `Usage:
@@ -26,7 +29,7 @@ go run . [flags] "<encoded-string>"
 Flags:
 -h, --help	Show this help message
 -stdin		Read input from standard input instead of an argument
--encoded	Encode plain airt into RLE groups instead of decoding
+-encoded	Encode plain art into RLE groups instead of decoding
 -opt		Only wrap runs in encode mode when shorter than raw tex`)
 
 	}
@@ -38,7 +41,7 @@ Flags:
 		return 1
 	}
 
-	if useStdin {
+	if useStdin || encoded {
 		if fs.NArg() != 0 {
 			fs.Usage()
 			return 1
@@ -59,18 +62,19 @@ Flags:
 			input = fs.Arg(0)
 		}
 	}
+ 	output := ""
+	if encoded {
+		output = Encode(input)
+	} else {
 
-
-
-
-
-
-
-	output, err := Decode(input)
-	if err != nil {
-		os.Stderr.WriteString("Error\n")
-		return 1
+		outputDec, err := Decode(input)
+		output = outputDec
+		if err != nil {
+			os.Stderr.WriteString("Error\n")
+			return 1
+		}
 	}
+
 
 	fmt.Print("\033[H\033[2J")
 	fmt.Println(output)
