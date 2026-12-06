@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-func Encode(input string) string {
+func Encode(input string, opt bool) string {
 	if len(input) == 0 {
 		return ""
 	}
@@ -18,7 +18,19 @@ func Encode(input string) string {
 	for i := 0; i < len(input); {
 		if i+1 < len(input) && input[i] == input[i+1] {
 			singleChar, endI := encode1Char(input, i)
-			result.WriteString(singleChar)
+
+			if opt {
+				decodedChar, _ := parseGroup(singleChar)
+				if len(singleChar) <= len(decodedChar) {
+					result.WriteString(singleChar)
+				} else {
+					result.WriteString(decodedChar)
+				}
+
+			} else {
+				result.WriteString(singleChar)
+			}
+
 			i = endI + 1
 			continue
 		}
@@ -26,7 +38,18 @@ func Encode(input string) string {
 		if i+3 < len(input) {
 			doubleChar, endI := encode2Chars(input, i)
 			if strings.Contains(doubleChar, "[") {
-				result.WriteString(doubleChar)
+
+				if opt {
+					decodedChar, _ := parseGroup(doubleChar)
+					if len(doubleChar) <= len(decodedChar) {
+						result.WriteString(doubleChar)
+					} else {
+						result.WriteString(decodedChar)
+					}
+
+				} else {
+					result.WriteString(doubleChar)
+				}
 				i = endI + 1
 				continue
 			}

@@ -4,23 +4,24 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"strconv"
 	"strings"
-	"io"
 )
 
 func run(args []string) int {
 	input := ""
 	var useStdin bool
 	var encoded bool
+	var opt bool
 
 	fs := flag.NewFlagSet("art-decoder", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
 
 	fs.BoolVar(&useStdin, "stdin", false, "Read input from standard input")
 	fs.BoolVar(&encoded, "encoded", false, "Encode plain art")
-
+	fs.BoolVar(&opt, "opt", false, "Optimize the encoding")
 
 	fs.Usage = func() {
 		fmt.Fprintln(os.Stderr, `Usage:
@@ -41,7 +42,7 @@ Flags:
 		return 1
 	}
 
-	if useStdin || encoded {
+	if useStdin || encoded || opt {
 		if fs.NArg() != 0 {
 			fs.Usage()
 			return 1
@@ -62,9 +63,9 @@ Flags:
 			input = fs.Arg(0)
 		}
 	}
- 	output := ""
+	output := ""
 	if encoded {
-		output = Encode(input)
+		output = Encode(input, opt)
 	} else {
 
 		outputDec, err := Decode(input)
@@ -74,7 +75,6 @@ Flags:
 			return 1
 		}
 	}
-
 
 	fmt.Print("\033[H\033[2J")
 	fmt.Println(output)
@@ -127,7 +127,7 @@ func parseGroup(raw string) (string, error) {
 
 	raw = raw[1 : len(raw)-1]
 	trimmedRaw := strings.TrimSpace(raw)
-	if trimmedRaw == ""{
+	if trimmedRaw == "" {
 		return raw, errors.New("empty group")
 	}
 	if strings.Contains(raw, "[") {
@@ -150,7 +150,7 @@ func parseGroup(raw string) (string, error) {
 	// }
 
 	count, err := strconv.Atoi(raw[:idxSpace])
-	if err != nil || count <=0{
+	if err != nil || count <= 0 {
 		return raw, errors.New("invalid count")
 	}
 	str := raw[idxSpace+1:]
