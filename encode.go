@@ -2,43 +2,95 @@ package main
 
 import (
 	"strconv"
+	"strings"
 )
 
 func Encode(input string) string {
-	result := ""
-		char := string(input[0])
-		char2 := string(input[0:2])
-		charCount := 1
-		char2Count := 1
-		for i := 1; i < len(input); i++ {
-			if string(input[i]) == char {
+	if len(input) == 0 {
+		return ""
+	}
+	if len(input) == 1 {
+		return input
+	}
 
-				charCount++
-			}
+	var result strings.Builder
 
-			// this is only for repeating 1 char
-			if string(input[i]) != char || i == len(input)-1 {
-				if charCount <= 2 {
-					switch charCount {
-					case 1:
-						result += char
-					case 2:
-						result += char + char
-					}
-
-				} else {
-
-					result += "[" + strconv.Itoa(charCount) + " " + char + "]"
-				}
-				char = string(input[i])
-				charCount = 1
-
-			}
-
-			// how about repeating 2 char
-			if string(input[])
-
+	for i := 0; i < len(input); {
+		if i+1 < len(input) && input[i] == input[i+1] {
+			singleChar, endI := encode1Char(input, i)
+			result.WriteString(singleChar)
+			i = endI + 1
+			continue
 		}
 
-		return result
+		if i+3 < len(input) {
+			doubleChar, endI := encode2Chars(input, i)
+			if strings.Contains(doubleChar, "[") {
+				result.WriteString(doubleChar)
+				i = endI + 1
+				continue
+			}
+		}
+
+		result.WriteByte(input[i])
+		i++
+	}
+
+	return result.String()
+}
+
+func encode1Char(input string, startPos int) (string, int) {
+	endPos := startPos
+	char := input[startPos]
+	charCount := 1
+
+	for i := startPos + 1; i < len(input); i++ {
+		if input[i] == char {
+			charCount++
+			endPos = i
+			continue
+		}
+		break
+	}
+
+	if charCount < 2 {
+		return "", startPos
+	}
+
+	var result strings.Builder
+	var numBuf [20]byte
+	result.WriteByte('[')
+	result.Write(strconv.AppendInt(numBuf[:0], int64(charCount), 10))
+	result.WriteByte(' ')
+	result.WriteByte(char)
+	result.WriteByte(']')
+	return result.String(), endPos
+}
+
+func encode2Chars(input string, startPos int) (string, int) {
+	endPos := startPos + 1
+	str := input[startPos : startPos+2]
+	strCount := 1
+
+	for i := startPos + 2; i+1 < len(input); i += 2 {
+		if input[i:i+2] == str {
+			strCount++
+			endPos = i + 1
+			continue
+		}
+		break
+	}
+
+	if strCount < 2 {
+		return "", startPos
+	}
+
+	var result strings.Builder
+	var numBuf [20]byte
+	result.WriteByte('[')
+	result.Write(strconv.AppendInt(numBuf[:0], int64(strCount), 10))
+	result.WriteByte(' ')
+	result.WriteString(str)
+	result.WriteByte(']')
+	return result.String(), endPos
 }
