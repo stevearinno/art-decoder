@@ -42,6 +42,7 @@ Flags:
 		return 1
 	}
 
+	fmt.Println(opt)
 	if useStdin || encoded || opt {
 		if fs.NArg() != 0 {
 			fs.Usage()
@@ -64,7 +65,7 @@ Flags:
 		}
 	}
 	output := ""
-	if encoded {
+	if encoded || useStdin || opt {
 		output = Encode(input, opt)
 	} else {
 
@@ -76,7 +77,7 @@ Flags:
 		}
 	}
 
-	fmt.Print("\033[H\033[2J")
+	// fmt.Print("\033[H\033[2J")
 	fmt.Println(output)
 
 	return 0
