@@ -61,7 +61,9 @@ go run . [flags] < input-file.txt
 ├── main.go                  # Main file, reads input arguments, arguments passing
 ├── art-decoder.go           # Arguments checking, input validator, and flag handling
 ├── decode.go                # Validates the input and parse each group into a full plain art text
-└── encode.go                # Reads the input and apply run length encoding to the plain art text
+├── encode.go                # Reads the input and apply run length encoding to the plain art text
+├── decode_test.go           # Unit tests for decoding logic
+└── encode_test.go           # Unit tests for endcoding logic
 ```
 
 ## Bonus features
