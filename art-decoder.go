@@ -68,7 +68,6 @@ Flags:
 	if encoded || opt {
 		output = Encode(input, opt)
 	} else {
-		fmt.Println("here")
 		outputDec, err := Decode(input)
 		output = outputDec
 		if err != nil {
