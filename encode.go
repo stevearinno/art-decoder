@@ -1,17 +1,22 @@
 package main
 
 import (
+	"errors"
 	"strconv"
 	"strings"
 )
 
 // Encodes a full plain art text into a run length encoded text
-func Encode(input string, opt bool) string {
+func Encode(input string, opt bool) (string, error) {
 	if len(input) == 0 {
-		return ""
+		return "", nil
 	}
 	if len(input) == 1 {
-		return input
+		return input, nil
+	}
+
+	if strings.ContainsAny(input, "[]") {
+		return input, errors.New("illegal char inside bracket")
 	}
 
 	var result strings.Builder
@@ -60,7 +65,7 @@ func Encode(input string, opt bool) string {
 		i++
 	}
 
-	return result.String()
+	return result.String(), nil
 }
 
 func encode1Char(input string, startPos int) (string, int) {

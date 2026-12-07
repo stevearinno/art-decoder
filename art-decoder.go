@@ -66,14 +66,20 @@ Flags:
 	}
 	output := ""
 	if encoded || opt {
-		output = Encode(input, opt)
-	} else {
-		outputDec, err := Decode(input)
-		output = outputDec
+		outputEn, err := Encode(input, opt)
 		if err != nil {
 			os.Stderr.WriteString("Error\n")
 			return 1
 		}
+		output = outputEn
+	} else {
+		outputDec, err := Decode(input)
+		if err != nil {
+			os.Stderr.WriteString("Error\n")
+			return 1
+		}
+		output = outputDec
+
 	}
 
 	fmt.Print("\033[H\033[2J")
