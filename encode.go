@@ -5,6 +5,7 @@ import (
 	"strings"
 )
 
+// Encodes a full plain art text into a run length encoded text
 func Encode(input string, opt bool) string {
 	if len(input) == 0 {
 		return ""

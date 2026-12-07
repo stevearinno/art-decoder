@@ -4,7 +4,7 @@ import (
 	"os"
 )
 
-func main(){
+func main() {
 
 	args := os.Args
 
