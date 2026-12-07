@@ -102,6 +102,11 @@ func encode2Chars(input string, startPos int) (string, int) {
 			endPos = i + 1
 			continue
 		}
+		if input[i] == str[1] {
+			strCount--
+			endPos = i - 3
+		}
+
 		break
 	}
 
