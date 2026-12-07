@@ -71,7 +71,6 @@ Flags:
 		outputDec, err := Decode(input)
 		output = outputDec
 		if err != nil {
-			fmt.Println(err)
 			os.Stderr.WriteString("Error\n")
 			return 1
 		}

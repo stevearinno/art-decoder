@@ -11,6 +11,10 @@ func Decode(input string) (string, error) {
 
 	result := ""
 
+	if !strings.ContainsAny(input, "[]") {
+		return result, errors.New("no bracket in the string")
+	}
+
 	if strings.Count(input, "[") != strings.Count(input, "]") {
 		return result, errors.New("unbalanced amout of brackets")
 	}
