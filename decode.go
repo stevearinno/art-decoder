@@ -58,13 +58,21 @@ func parseGroup(raw string) (string, error) {
 		return raw, errors.New("illegal char inside bracket")
 	}
 
+	if raw[len(raw)-1] == ' ' && strings.Count(raw, " ") == 1 {
+		return raw, errors.New("missing string")
+	}
+
+	if raw[0] == ' ' && strings.Count(raw, " ") == 1 {
+		return raw, errors.New("missing count")
+	}
+
 	idxSpace := strings.Index(raw, " ")
 	if idxSpace <= 0 {
 		return raw, errors.New("missing space separator")
 	}
 
 	count, err := strconv.Atoi(raw[:idxSpace])
-	if err != nil || count <= 0 {
+	if err != nil || count < 0 {
 		return raw, errors.New("invalid count")
 	}
 	str := raw[idxSpace+1:]

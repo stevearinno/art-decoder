@@ -48,6 +48,12 @@ func TestDecodeValid(t *testing.T) {
 			want:    "front#####mid-_-_-_-_-_-*****back",
 			wantErr: false,
 		},
+		{
+			name:    "zero count",
+			input:   "[0 a]",
+			want:    "",
+			wantErr: false,
+		},
 	}
 
 	for _, tc := range testCases {
@@ -106,11 +112,6 @@ func TestDecodeErrors(t *testing.T) {
 			name:    "missing space separator",
 			input:   "[3a]",
 			wantErr: "missing space separator",
-		},
-		{
-			name:    "zero count",
-			input:   "[0 a]",
-			wantErr: "invalid count",
 		},
 		{
 			name:    "negative count",
