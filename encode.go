@@ -11,12 +11,13 @@ func Encode(input string, opt bool) (string, error) {
 	if len(input) == 0 {
 		return "", nil
 	}
-	if len(input) == 1 {
-		return input, nil
-	}
 
 	if strings.ContainsAny(input, "[]") {
 		return input, errors.New("illegal char inside bracket")
+	}
+
+	if len(input) == 1 {
+		return input, nil
 	}
 
 	var result strings.Builder
