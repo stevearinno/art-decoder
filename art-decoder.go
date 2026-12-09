@@ -41,7 +41,7 @@ Flags:
 -stdin		Read input from standard input instead of an argument
 -encoded	Encode plain art into RLE groups instead of decoding
 -opt		Only wrap runs in encode mode when shorter than raw text
--setcolor	Output text color (`+Red+`red`+Reset+`, `+Green+`green`+Reset+`, `+Yellow+`yellow`+Reset+`, `+Blue+`blue`+Reset+`)`)
+-setcolor	Set output text color (`+Red+`red`+Reset+`, `+Green+`green`+Reset+`, `+Yellow+`yellow`+Reset+`, `+Blue+`blue`+Reset+`)`)
 
 	}
 

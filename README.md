@@ -51,6 +51,8 @@ go run . [flags] < input-file.txt
 ``-stdin``: Read input from standard input instead of an argument
 ``-encoded``: Encode plain art into RLE groups instead of decoding
 ``-opt``: Only wrap runs in encode mode when shorter than raw text
+``-setcolor``: Set output text color
+
 
 
 ## Project structure
@@ -63,7 +65,7 @@ go run . [flags] < input-file.txt
 ├── decode.go                # Validates the input and parse each group into a full plain art text
 ├── encode.go                # Reads the input and apply run length encoding to the plain art text
 ├── decode_test.go           # Unit tests for decoding logic
-└── encode_test.go           # Unit tests for endcoding logic
+└── encode_test.go           # Unit tests for encoding logic
 ```
 
 ## Bonus features
@@ -74,7 +76,7 @@ go run . [flags] < input-file.txt
 
 3. **Optimized Encoder:** Optimizes the encoded plain text by choosing the shorter version between encoded vs decoded to save space in the encoding result.
 
-4. **Progress Bar:** The airplane animation is used for showing the progress to the user. When the error happens, the animation of crash icon is displayed with the error text.
+4. **Output Text Color:** Chooses the color of the output text. The options can be red, yellow, green, or blue.
 
 
 ## Credits
