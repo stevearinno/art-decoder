@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 )
 
 func run(args []string) int {
@@ -14,6 +15,13 @@ func run(args []string) int {
 	var encoded bool
 	var opt bool
 	var blink bool
+	var setColor string
+
+	var Reset = "\033[0m"
+	var Red = "\033[31m"
+	var Green = "\033[32m"
+	var Yellow = "\033[33m"
+	var Blue = "\033[34m"
 
 	fs := flag.NewFlagSet("art-decoder", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
@@ -22,6 +30,7 @@ func run(args []string) int {
 	fs.BoolVar(&encoded, "encoded", false, "Encode plain art")
 	fs.BoolVar(&opt, "opt", false, "Optimize the encoding")
 	fs.BoolVar(&blink, "blink", false, "Blinking output")
+	fs.StringVar(&setColor, "setcolor", "", "Output text color")
 
 	fs.Usage = func() {
 		fmt.Fprintln(os.Stderr, `Usage:
@@ -32,7 +41,7 @@ Flags:
 -stdin		Read input from standard input instead of an argument
 -encoded	Encode plain art into RLE groups instead of decoding
 -opt		Only wrap runs in encode mode when shorter than raw text
--blink      Animate the output by blinking characters`)
+-setcolor	Output text color (`+Red+`red`+Reset+`, `+Green+`green`+Reset+`, `+Yellow+`yellow`+Reset+`, `+Blue+`blue`+Reset+`)`)
 
 	}
 
@@ -41,6 +50,18 @@ Flags:
 			return 1
 		}
 		return 1
+	}
+
+	strings.ToLower(strings.TrimSpace(setColor))
+
+	if setColor != "" {
+		setColor = strings.ToLower(strings.TrimSpace(setColor))
+		switch setColor {
+		case "red", "green", "yellow", "blue":
+		default:
+			fmt.Fprintln(os.Stderr, "Error: invalid color (allowed: red, green, yellow, blue)")
+			return 1
+		}
 	}
 
 	if useStdin || encoded || opt {
@@ -82,9 +103,25 @@ Flags:
 
 	}
 
+	startColor, resetColor := "", ""
+
+	if setColor != "" {
+		resetColor = Reset
+		switch setColor {
+		case "red":
+			startColor = Red
+		case "green":
+			startColor = Green
+		case "yellow":
+			startColor = Yellow
+		case "blue":
+			startColor = Blue
+		}
+	}
+
 	fmt.Print("\033[H\033[2J")
 
-	fmt.Println(output)
+	fmt.Println(startColor + output + resetColor)
 
 	return 0
 
