@@ -1,6 +1,7 @@
 package main
 
 import (
+	"decoder/rle"
 	"errors"
 	"flag"
 	"fmt"
@@ -87,14 +88,14 @@ Flags:
 	}
 	output := ""
 	if encoded || opt {
-		outputEn, err := Encode(input, opt)
+		outputEn, err := rle.Encode(input, opt)
 		if err != nil {
 			os.Stderr.WriteString("Error\n")
 			return 1
 		}
 		output = outputEn
 	} else {
-		outputDec, err := Decode(input)
+		outputDec, err := rle.Decode(input)
 		if err != nil {
 			os.Stderr.WriteString("Error\n")
 			return 1

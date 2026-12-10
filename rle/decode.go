@@ -1,4 +1,5 @@
-package main
+// Package rle implements run length encoding for both decoding and encoding
+package rle
 
 import (
 	"errors"
